@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const SENHA_CORRETA = '8034'; // troque para a senha que a direção vai usar
+    const SENHA_CORRETA = '803421803421'; // coloque a senha da direção aqui
 
     const overlayLogin = document.getElementById('overlay-login');
     const conteudoPainel = document.getElementById('conteudo-painel');
@@ -7,10 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnEntrar = document.getElementById('btn-entrar-painel');
     const erroLogin = document.getElementById('erro-login');
 
-    // se já entrou antes nesta aba, não pede senha de novo
-    if (sessionStorage.getItem('painel-autenticado') === 'true') {
-        liberarAcesso();
-    }
+    // por segurança, limpa qualquer login antigo salvo pela versão anterior
+    sessionStorage.removeItem('painel-autenticado');
 
     btnEntrar.addEventListener('click', tentarEntrar);
     inputSenha.addEventListener('keydown', (e) => {
@@ -19,16 +17,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function tentarEntrar() {
         if (inputSenha.value === SENHA_CORRETA) {
-            sessionStorage.setItem('painel-autenticado', 'true');
-            liberarAcesso();
+            overlayLogin.style.display = 'none';
+            conteudoPainel.style.display = 'block';
         } else {
             erroLogin.style.display = 'block';
             inputSenha.value = '';
         }
     }
+});
 
-    function liberarAcesso() {
-        overlayLogin.style.display = 'none';
-        conteudoPainel.style.display = 'block';
+// se o navegador restaurar a página pelo botão "voltar" (cache), recarrega
+// para que a senha seja pedida de novo
+window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+        window.location.reload();
     }
 });
